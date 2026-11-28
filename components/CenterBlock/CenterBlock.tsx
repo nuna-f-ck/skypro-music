@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./CenterBlock.module.css";
 import Search from "../Search/Search";
@@ -10,6 +10,7 @@ import { TrackType } from "../../data/tracks";
 import { getSelection, getTracks } from "../../services/tracks";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { loadFavorites } from "../../store/features/favoritesSlice";
+import { SortOrder, applyFilters, toggleValue } from "../../utils/filterTracks";
 
 type CenterBlockProps = {
   selectionId?: string;
@@ -35,6 +36,13 @@ export default function CenterBlock({
   const [heading, setHeading] = useState<string>(title);
   const [isLoading, setIsLoading] = useState<boolean>(!isFavorites);
   const [error, setError] = useState<string>("");
+
+  // состояние поиска и фильтров живёт здесь,
+  // поэтому при переходе на другую страницу оно сбрасывается
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [selectedAuthors, setSelectedAuthors] = useState<string[]>([]);
+  const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
+  const [sortOrder, setSortOrder] = useState<SortOrder>("default");
 
   // обычный режим: главная и подборки грузятся из API
   useEffect(() => {
@@ -91,17 +99,52 @@ export default function CenterBlock({
     ? "В избранном пока нет треков"
     : "Здесь пока нет треков";
 
+  // поиск, фильтры и сортировка применяются вместе
+  const visibleTracks = useMemo(
+    () =>
+      applyFilters(list, {
+        searchQuery,
+        authors: selectedAuthors,
+        genres: selectedGenres,
+        sortOrder,
+      }),
+    [list, searchQuery, selectedAuthors, selectedGenres, sortOrder],
+  );
+
+  const handleToggleAuthor = (author: string): void => {
+    setSelectedAuthors((prev) => toggleValue(prev, author));
+  };
+
+  const handleToggleGenre = (genre: string): void => {
+    setSelectedGenres((prev) => toggleValue(prev, genre));
+  };
+
+  const canShowContent = !loading && !errorText;
+
   return (
     <div className={styles["centerblock"]}>
-      <Search />
+      <Search value={searchQuery} onChange={setSearchQuery} />
       <h2 className={styles["centerblock__h2"]}>{heading}</h2>
-      <Filter tracks={list} />
+      <Filter
+        tracks={list}
+        selectedAuthors={selectedAuthors}
+        selectedGenres={selectedGenres}
+        sortOrder={sortOrder}
+        onToggleAuthor={handleToggleAuthor}
+        onToggleGenre={handleToggleGenre}
+        onChangeSort={setSortOrder}
+      />
       {loading && <p className={styles["status"]}>Загрузка треков...</p>}
       {!loading && errorText && <p className={styles["error"]}>{errorText}</p>}
-      {!loading && !errorText && list.length === 0 && (
+      {canShowContent && list.length === 0 && (
         <p className={styles["status"]}>{emptyText}</p>
       )}
-      {!loading && !errorText && list.length > 0 && <TrackList tracks={list} />}
+      {canShowContent && list.length > 0 && visibleTracks.length === 0 && (
+        <p className={styles["status"]}>Нет подходящих треков</p>
+      )}
+      {canShowContent && visibleTracks.length > 0 && (
+        <TrackList tracks={visibleTracks} />
+      )}
     </div>
   );
 }

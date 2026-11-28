@@ -52,6 +52,25 @@
   color: #ad61ff;
 }
 
+.filter__badge {
+  position: absolute;
+  top: -10px;
+  right: -8px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background-color: #ad61ff;
+  color: #ffffff;
+  font-size: 12px;
+  line-height: 20px;
+  pointer-events: none;
+}
+
 .filter__dropdown {
   position: absolute;
   top: calc(100% + 10px);
@@ -91,6 +110,11 @@
 }
 
 .filter__option:hover {
+  color: #b672ff;
+  text-decoration: underline;
+}
+
+.filter__option_active {
   color: #b672ff;
   text-decoration: underline;
 }
