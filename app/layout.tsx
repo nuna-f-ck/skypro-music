@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Montserrat } from "next/font/google";
 import "./globals.css";
+import "react-loading-skeleton/dist/skeleton.css";
 import StoreProvider from "../store/StoreProvider";
 import { Suspense } from "react";
 
@@ -24,7 +25,7 @@ export default function RootLayout({
       <body className={montserrat.className}>
         <Suspense fallback={null}>
           <StoreProvider>{children}</StoreProvider>
-        </Suspense> 
+        </Suspense>
       </body>
     </html>
   );

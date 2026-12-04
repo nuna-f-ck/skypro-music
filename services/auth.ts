@@ -20,6 +20,19 @@ type SignupResponse = {
 // событие, которое сообщает приложению, что сессия закончилась
 export const AUTH_EXPIRED_EVENT = "auth:expired";
 
+const SESSION_EXPIRED = "Сессия истекла. Войдите в аккаунт снова.";
+
+const STORAGE_KEYS = {
+  access: "access",
+  refresh: "refresh",
+  username: "username",
+} as const;
+
+const readStorage = (key: string): string => {
+  if (typeof window === "undefined") return "";
+  return localStorage.getItem(key) ?? "";
+};
+
 export const registerUser = (
   email: string,
   password: string,
@@ -41,33 +54,20 @@ export const getTokens = (
   postJson<TokensType>("/user/token/", { email, password });
 
 export const saveAuth = (user: UserType, tokens: TokensType): void => {
-  localStorage.setItem("access", tokens.access);
-  localStorage.setItem("refresh", tokens.refresh);
-  localStorage.setItem("username", user.username);
+  localStorage.setItem(STORAGE_KEYS.access, tokens.access);
+  localStorage.setItem(STORAGE_KEYS.refresh, tokens.refresh);
+  localStorage.setItem(STORAGE_KEYS.username, user.username);
 };
 
-export const getUsername = (): string => {
-  if (typeof window === "undefined") return "";
-  return localStorage.getItem("username") ?? "";
-};
+export const getUsername = (): string => readStorage(STORAGE_KEYS.username);
 
-export const getAccess = (): string => {
-  if (typeof window === "undefined") return "";
-  return localStorage.getItem("access") ?? "";
-};
+export const getAccess = (): string => readStorage(STORAGE_KEYS.access);
 
-export const getRefresh = (): string => {
-  if (typeof window === "undefined") return "";
-  return localStorage.getItem("refresh") ?? "";
-};
+export const getRefresh = (): string => readStorage(STORAGE_KEYS.refresh);
 
 export const clearAuth = (): void => {
-  localStorage.removeItem("access");
-  localStorage.removeItem("refresh");
-  localStorage.removeItem("username");
+  Object.values(STORAGE_KEYS).forEach((key) => localStorage.removeItem(key));
 };
-
-const SESSION_EXPIRED = "Сессия истекла. Войдите в аккаунт снова.";
 
 // получаем новый access по refresh-токену
 export const refreshAccess = async (): Promise<string> => {
@@ -81,7 +81,7 @@ export const refreshAccess = async (): Promise<string> => {
     const data = await postJson<{ access: string }>("/user/token/refresh/", {
       refresh,
     });
-    localStorage.setItem("access", data.access);
+    localStorage.setItem(STORAGE_KEYS.access, data.access);
     return data.access;
   } catch (error) {
     // refresh-токен не подошёл — сессия закончилась, выходим из аккаунта

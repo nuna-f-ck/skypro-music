@@ -1,6 +1,7 @@
 import { authHeader, request } from "./api";
 import { withReAuth } from "./auth";
 import { TrackType } from "../data/tracks";
+import { formatTime } from "../utils/formatTime";
 
 type TrackApiType = {
   _id: number;
@@ -24,12 +25,6 @@ type SelectionApiType = {
 type TracksResponse = TrackApiType[] | { data: TrackApiType[] };
 type SelectionResponse = SelectionApiType | { data: SelectionApiType };
 
-const formatTime = (totalSeconds: number): string => {
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = Math.floor(totalSeconds % 60);
-  return `${minutes}:${String(seconds).padStart(2, "0")}`;
-};
-
 // превращаем ответ API в тип, с которым уже работают Track, Bar и Redux
 const mapTrack = (track: TrackApiType): TrackType => ({
   id: track._id,
@@ -42,11 +37,17 @@ const mapTrack = (track: TrackApiType): TrackType => ({
   track_file: track.track_file,
 });
 
-export const getTracks = async (): Promise<TrackType[]> => {
-  const json = await request<TracksResponse>("/catalog/track/all/");
+const requestTracks = async (
+  path: string,
+  options?: RequestInit,
+): Promise<TrackType[]> => {
+  const json = await request<TracksResponse>(path, options);
   const list = Array.isArray(json) ? json : json.data;
   return list.map(mapTrack);
 };
+
+export const getTracks = (): Promise<TrackType[]> =>
+  requestTracks("/catalog/track/all/");
 
 export const getSelection = async (
   id: string,
@@ -78,27 +79,23 @@ export const getSelection = async (
 
 // ---------- избранное (запросы с авторизацией, через withReAuth) ----------
 
-export const getFavorites = (): Promise<TrackType[]> =>
+const sendFavorite = (id: number, method: "POST" | "DELETE"): Promise<void> =>
   withReAuth(async (access) => {
-    const json = await request<TracksResponse>("/catalog/track/favorite/all/", {
+    await request<unknown>(`/catalog/track/${id}/favorite/`, {
+      method,
       headers: authHeader(access),
     });
-    const list = Array.isArray(json) ? json : json.data;
-    return list.map(mapTrack);
   });
+
+export const getFavorites = (): Promise<TrackType[]> =>
+  withReAuth((access) =>
+    requestTracks("/catalog/track/favorite/all/", {
+      headers: authHeader(access),
+    }),
+  );
 
 export const addFavorite = (id: number): Promise<void> =>
-  withReAuth(async (access) => {
-    await request<unknown>(`/catalog/track/${id}/favorite/`, {
-      method: "POST",
-      headers: authHeader(access),
-    });
-  });
+  sendFavorite(id, "POST");
 
 export const removeFavorite = (id: number): Promise<void> =>
-  withReAuth(async (access) => {
-    await request<unknown>(`/catalog/track/${id}/favorite/`, {
-      method: "DELETE",
-      headers: authHeader(access),
-    });
-  });
+  sendFavorite(id, "DELETE");
