@@ -5,16 +5,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import styles from "./NavMenu.module.css";
-import { useAppDispatch, useAppSelector } from "../../store/hooks";
-import { logout } from "../../store/features/authSlice";
-import { clearAuth } from "../../services/auth";
+import { useAppSelector } from "../../store/hooks";
+import { useLogout } from "../../hooks/useLogout";
 
 export default function NavMenu() {
   const [isOpen, setIsOpen] = useState<boolean>(false);
 
   const router = useRouter();
   const pathname = usePathname();
-  const dispatch = useAppDispatch();
+  const logout = useLogout();
   const isAuth = useAppSelector((state) => state.auth.isAuth);
 
   const toggleMenu = (): void => {
@@ -25,16 +24,15 @@ export default function NavMenu() {
     (e: MouseEvent<HTMLAnchorElement>): void => {
       e.preventDefault();
 
-      clearAuth();
-      dispatch(logout());
+      logout();
       setIsOpen(false);
 
-      // с страницы избранного уходим на главную
+      // со страницы избранного уходим на главную
       if (pathname.startsWith("/music/favorites")) {
         router.push("/music/main");
       }
     },
-    [dispatch, pathname, router],
+    [logout, pathname, router],
   );
 
   return (

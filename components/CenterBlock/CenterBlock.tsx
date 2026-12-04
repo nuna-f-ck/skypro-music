@@ -6,6 +6,7 @@ import styles from "./CenterBlock.module.css";
 import Search from "../Search/Search";
 import Filter from "../Filter/Filter";
 import TrackList from "../TrackList/TrackList";
+import TrackListSkeleton from "../TrackListSkeleton/TrackListSkeleton";
 import { TrackType } from "../../data/tracks";
 import { getSelection, getTracks } from "../../services/tracks";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
@@ -134,7 +135,7 @@ export default function CenterBlock({
         onToggleGenre={handleToggleGenre}
         onChangeSort={setSortOrder}
       />
-      {loading && <p className={styles["status"]}>Загрузка треков...</p>}
+      {loading && <TrackListSkeleton />}
       {!loading && errorText && <p className={styles["error"]}>{errorText}</p>}
       {canShowContent && list.length === 0 && (
         <p className={styles["status"]}>{emptyText}</p>

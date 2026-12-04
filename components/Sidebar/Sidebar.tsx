@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import styles from "./Sidebar.module.css";
-import { clearAuth, getUsername } from "../../services/auth";
+import { useAppSelector } from "../../store/hooks";
+import { useLogout } from "../../hooks/useLogout";
 
 const playlists = [
   { id: 1, src: "/img/playlist01.png" },
@@ -15,19 +15,18 @@ const playlists = [
 
 export default function Sidebar() {
   const router = useRouter();
-  const [username] = useState<string>(() => getUsername());
+  const logout = useLogout();
+  const username = useAppSelector((state) => state.auth.username);
 
   const handleLogout = (): void => {
-    clearAuth();
+    logout();
     router.push("/signin");
   };
 
   return (
     <div className={styles["main__sidebar"]}>
       <div className={styles["sidebar__personal"]}>
-        <p className={styles["sidebar__personalName"]} suppressHydrationWarning>
-          {username}
-        </p>
+        <p className={styles["sidebar__personalName"]}>{username}</p>
         <div className={styles["sidebar__icon"]} onClick={handleLogout}>
           <svg>
             <use xlinkHref="/img/icon/sprite.svg#logout"></use>
@@ -41,7 +40,6 @@ export default function Sidebar() {
               <Link
                 className={styles["sidebar__link"]}
                 href={`/music/category/${id}`}
-                style={{ position: "relative" }}
               >
                 <Image
                   className={styles["sidebar__img"]}
