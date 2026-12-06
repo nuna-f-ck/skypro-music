@@ -22,15 +22,7 @@ import {
 } from "../../store/features/trackSlice";
 import LikeButton from "../LikeButton/LikeButton";
 import { useLike } from "../../hooks/useLike";
-
-// секунды -> "м:сс"
-const formatTime = (seconds: number): string => {
-  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
-  const total = Math.floor(seconds);
-  const minutes = Math.floor(total / 60);
-  const secs = total % 60;
-  return `${minutes}:${secs.toString().padStart(2, "0")}`;
-};
+import { formatTime } from "../../utils/formatTime";
 
 export default function Bar() {
   const audioRef = useRef<HTMLAudioElement | null>(null);

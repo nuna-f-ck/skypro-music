@@ -4,8 +4,7 @@ import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./signup.module.css";
 import classNames from "classnames";
-import Link from "next/link";
-import Image from "next/image";
+import AuthLogo from "../../components/AuthLogo/AuthLogo";
 import { registerUser } from "../../services/auth";
 
 export default function SignUp() {
@@ -44,17 +43,7 @@ export default function SignUp() {
       <div className={styles.containerEnter}>
         <div className={styles.modal__block}>
           <form className={styles.modal__form} onSubmit={handleSubmit}>
-            <Link href="/music/main">
-              <div className={styles.modal__logo}>
-                <Image
-                  src="/img/logo_modal.png"
-                  alt="logo"
-                  width={140}
-                  height={21}
-                  priority
-                />
-              </div>
-            </Link>
+            <AuthLogo className={styles.modal__logo} />
             <input
               className={classNames(styles.modal__input, styles.login)}
               type="text"

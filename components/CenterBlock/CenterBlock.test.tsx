@@ -62,7 +62,9 @@ describe("CenterBlock: поиск, фильтры и сортировка", () =
         <CenterBlock />
       </Provider>,
     );
-    expect(screen.getByText("Загрузка треков...")).toBeInTheDocument();
+    expect(
+      screen.getByRole("status", { name: "Загрузка треков" }),
+    ).toBeInTheDocument();
 
     await screen.findByText("Chase");
     expect(getTitles()).toEqual([

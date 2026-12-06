@@ -1,0 +1,40 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.title {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: 447px;
+}
+
+.cover {
+  margin-right: 17px;
+  line-height: 0;
+}
+
+.author {
+  width: 321px;
+}
+
+.album {
+  width: 245px;
+}
+
+.time {
+  width: 60px;
+  text-align: end;
+}
